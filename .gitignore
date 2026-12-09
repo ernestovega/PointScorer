@@ -13,3 +13,12 @@ app/release
 *.apk
 *.jks
 *.txt
+
+# iOS
+iosApp/PointScorer.xcodeproj/xcuserdata/
+iosApp/PointScorer.xcodeproj/project.xcworkspace/xcuserdata/
+iosApp/build/
+iosApp/fastlane/report.xml
+iosApp/fastlane/README.md
+xcuserdata/
+.kotlin/

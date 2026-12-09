@@ -1,0 +1,43 @@
+name: Release iOS
+
+# Push a tag like v3.0.0 to build the iOS app and upload it to TestFlight.
+# Secrets (Settings > Secrets and variables > Actions):
+#   APP_STORE_CONNECT_KEY_ID, APP_STORE_CONNECT_ISSUER_ID   App Store Connect API key (role: App Manager or Admin)
+#   APP_STORE_CONNECT_KEY                                   content of its AuthKey_XXXX.p8 file
+#   APPLE_TEAM_ID                                           10-character team id
+on:
+  push:
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+jobs:
+  testflight:
+    runs-on: macos-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: zulu
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: iosApp
+
+      - name: Generate the Xcode project
+        run: brew install xcodegen && cd iosApp && xcodegen generate
+
+      - name: Build and upload to TestFlight
+        working-directory: iosApp
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_KEY: ${{ secrets.APP_STORE_CONNECT_KEY }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          BUILD_NUMBER: ${{ github.run_number }}
+        run: |
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then export VERSION_NAME="${GITHUB_REF_NAME#v}"; fi
+          bundle exec fastlane beta
