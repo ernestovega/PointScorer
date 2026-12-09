@@ -52,8 +52,9 @@ data class GameWithPlayers(
 
 /**
  * What is drawn behind a player's points. Stored as a string in [PlayerEntity.background]:
- * one of the built-in keys, or [PHOTO_PREFIX] followed by the path of a picture the user chose
- * (a copy kept in the app's own storage).
+ * one of the built-in keys, or [PHOTO_PREFIX] followed by the file name of a picture the user chose
+ * (a copy kept in the app's own storage). Only the name is stored: on iOS the app's folder path
+ * changes when the app is updated, so a full path would break.
  */
 object PlayerBackground {
     const val DEFAULT = "shield"
@@ -73,7 +74,7 @@ object PlayerBackground {
 
     val BUILT_IN: List<String> = SHIELDS.keys.toList() + NONE
 
-    fun photo(path: String) = PHOTO_PREFIX + path
+    fun photo(fileName: String) = PHOTO_PREFIX + fileName
 
-    fun photoPath(background: String): String? = background.removePrefix(PHOTO_PREFIX).takeIf { background.startsWith(PHOTO_PREFIX) }
+    fun photoFileName(background: String): String? = background.removePrefix(PHOTO_PREFIX).takeIf { background.startsWith(PHOTO_PREFIX) }
 }

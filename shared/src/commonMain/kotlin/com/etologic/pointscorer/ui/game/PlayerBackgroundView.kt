@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
+import com.etologic.pointscorer.data.BackgroundPhotos
 import com.etologic.pointscorer.data.PlayerBackground
 import com.etologic.pointscorer.resources.Res
 import com.etologic.pointscorer.resources.bg_wood
@@ -40,7 +41,7 @@ fun PlayerBackgroundView(
     shieldPadding: Dp = 0.dp,
     shieldModifier: Modifier = Modifier,
 ) {
-    val photo = PlayerBackground.photoPath(background)
+    val photo = PlayerBackground.photoFileName(background)?.let(BackgroundPhotos::pathOf)
     Box(modifier) {
         when {
             photo != null -> {

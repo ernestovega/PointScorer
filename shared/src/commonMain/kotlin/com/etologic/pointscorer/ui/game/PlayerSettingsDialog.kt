@@ -117,8 +117,8 @@ fun PlayerSettingsDialog(
                             onClick = { background = option },
                         )
                     }
-                    val photo = background.takeIf { PlayerBackground.photoPath(it) != null }
-                        ?: player.background.takeIf { PlayerBackground.photoPath(it) != null }
+                    val photo = background.takeIf { PlayerBackground.photoFileName(it) != null }
+                        ?: player.background.takeIf { PlayerBackground.photoFileName(it) != null }
                     if (photo != null) {
                         BackgroundOption(
                             background = photo,
