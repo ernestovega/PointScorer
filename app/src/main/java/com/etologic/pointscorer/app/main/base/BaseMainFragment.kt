@@ -1,25 +1,10 @@
 package com.etologic.pointscorer.app.main.base
 
-import android.os.Bundle
-import android.view.View
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.Fragment
 import com.etologic.pointscorer.app.main.activity.MainActivityViewModel
-import com.etologic.pointscorer.app.main.activity.MainActivityViewModelFactory
-import dagger.android.support.DaggerFragment
-import javax.inject.Inject
+import org.koin.androidx.viewmodel.ext.android.activityViewModel
 
-abstract class BaseMainFragment : DaggerFragment() {
-    
-    @Inject
-    internal lateinit var activityViewModelFactory: MainActivityViewModelFactory
-    protected lateinit var activityViewModel: MainActivityViewModel
-    
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        initActivityViewModel()
-    }
-    
-    private fun initActivityViewModel() {
-        activity?.let { activityViewModel = ViewModelProvider(it, activityViewModelFactory).get(MainActivityViewModel::class.java) }
-    }
+abstract class BaseMainFragment : Fragment() {
+
+    protected val activityViewModel: MainActivityViewModel by activityViewModel()
 }

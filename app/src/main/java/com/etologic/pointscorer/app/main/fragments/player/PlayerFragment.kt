@@ -15,7 +15,6 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.ViewModelProvider
 import com.etologic.pointscorer.R
 import com.etologic.pointscorer.R.menu
 import com.etologic.pointscorer.app.main.base.BaseMainFragment
@@ -25,13 +24,11 @@ import com.etologic.pointscorer.app.utils.MyAnimationUtils
 import com.etologic.pointscorer.app.utils.MyConversionUtils.dpToPx
 import com.etologic.pointscorer.databinding.GamePlayerFragmentBinding
 import java.util.*
-import javax.inject.Inject
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
 class PlayerFragment : BaseMainFragment() {
 
-    @Inject
-    internal lateinit var viewModelFactory: PlayerFragmentViewModelFactory
-    private lateinit var viewModel: PlayerFragmentViewModel
+    private val viewModel: PlayerFragmentViewModel by viewModel()
     private var _binding: GamePlayerFragmentBinding? = null
     private val binding get() = _binding!!
     private var defaultPlayerColor: Int? = null
@@ -56,16 +53,11 @@ class PlayerFragment : BaseMainFragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        initViewModel()
         initValues()
         initViews()
         initObservers()
         initListeners()
         viewModel.initScreen(arguments?.getInt(KEY_PLAYER_ID))
-    }
-
-    private fun initViewModel() {
-        viewModel = ViewModelProvider(this, viewModelFactory)[PlayerFragmentViewModel::class.java]
     }
 
     private fun initValues() {

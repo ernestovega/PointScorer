@@ -4,10 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import javax.inject.Inject
 
-class PlayersSharedPrefsDataSource
-@Inject constructor(context: Context) {
+class PlayersSharedPrefsDataSource(context: Context) {
     
     private val sharedPrefs: SharedPreferences = context.getSharedPreferences(FILE_NAME, Context.MODE_PRIVATE)
     

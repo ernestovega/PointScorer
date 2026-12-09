@@ -6,14 +6,10 @@ import com.etologic.pointscorer.R
 import com.etologic.pointscorer.data.exceptions.MaxPointsReachedException
 import com.etologic.pointscorer.data.exceptions.MinPointsReachedException
 import kotlinx.coroutines.*
-import javax.inject.Inject
-import javax.inject.Singleton
 import kotlin.coroutines.CoroutineContext
 import kotlin.jvm.Throws
 
-@Singleton
-class PlayersRepository
-@Inject internal constructor(
+class PlayersRepository internal constructor(
     context: Context,
     private val memoryDataSource: PlayersMemoryDataSource,
     private val sharedPrefsDataSource: PlayersSharedPrefsDataSource

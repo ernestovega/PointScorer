@@ -1,9 +1,6 @@
 package com.etologic.pointscorer.data.repositories.players
 
-import javax.inject.Inject
-
-class PlayersMemoryDataSource
-@Inject constructor() {
+class PlayersMemoryDataSource {
     
     private var initialPoints: Int? = null
     private var playersPoints: MutableMap<Int, Int> = mutableMapOf()

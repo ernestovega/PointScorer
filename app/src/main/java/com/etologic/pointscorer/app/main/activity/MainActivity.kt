@@ -8,20 +8,17 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import com.etologic.pointscorer.R
 import com.etologic.pointscorer.app.main.activity.MainActivityViewModel.Companion.MainScreens.*
 import com.etologic.pointscorer.app.main.base.BaseXPlayersFragment
 import com.etologic.pointscorer.app.main.fragments.*
 import com.etologic.pointscorer.databinding.MainActivityBinding
-import dagger.android.support.DaggerAppCompatActivity
-import javax.inject.Inject
+import androidx.appcompat.app.AppCompatActivity
+import org.koin.androidx.viewmodel.ext.android.viewModel
 
-class MainActivity : DaggerAppCompatActivity() {
+class MainActivity : AppCompatActivity() {
     
-    @Inject
-    internal lateinit var viewModelFactory: MainActivityViewModelFactory
-    private lateinit var viewModel: MainActivityViewModel
+    internal val viewModel: MainActivityViewModel by viewModel()
     private val backCallback = object : OnBackPressedCallback(false) {
         override fun handleOnBackPressed() {
             viewModel.navigateBack()
@@ -35,7 +32,6 @@ class MainActivity : DaggerAppCompatActivity() {
         super.onCreate(savedInstanceState)
         initViewBinding()
         initWindowInsets()
-        initViewModel()
         initObservers()
         initBackNavigation()
     }
@@ -68,10 +64,6 @@ class MainActivity : DaggerAppCompatActivity() {
         onBackPressedDispatcher.addCallback(this, backCallback)
     }
 
-    private fun initViewModel() {
-        viewModel = ViewModelProvider(this, viewModelFactory)[MainActivityViewModel::class.java]
-    }
-    
     private fun initObservers() {
         viewModel.liveScreen.observe(this) {
             backCallback.isEnabled = it != MENU

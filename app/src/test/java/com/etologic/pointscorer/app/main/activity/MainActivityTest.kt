@@ -18,7 +18,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 
 /**
- * Fast (JVM) checks of the real activity, Dagger graph and fragments, run with Robolectric.
+ * Fast (JVM) checks of the real activity, Koin graph and fragments, run with Robolectric.
  * The same flows are covered on a device by the Espresso tests in src/androidTest.
  */
 @RunWith(AndroidJUnit4::class)
@@ -52,7 +52,7 @@ class MainActivityTest {
     private fun keepsScreenOn() = withActivity { window.attributes.flags and FLAG_KEEP_SCREEN_ON != 0 }
 
     @Test
-    fun `the dagger graph builds and the menu is shown`() {
+    fun `the koin graph builds and the menu is shown`() {
         assertThat(currentFragment()).isInstanceOf(MenuFragment::class.java)
         assertThat(keepsScreenOn()).isFalse()
     }
@@ -116,10 +116,7 @@ class MainActivityTest {
         waitUntil { currentFragment() is MenuFragment }
 
         val activity = withActivity { this }
-        scenario.onActivity { it.viewModelForTest().navigateBack() }
+        scenario.onActivity { it.viewModel.navigateBack() }
         waitUntil { activity.isFinishing }
     }
-
-    private fun MainActivity.viewModelForTest(): MainActivityViewModel =
-        androidx.lifecycle.ViewModelProvider(this, viewModelFactory)[MainActivityViewModel::class.java]
 }

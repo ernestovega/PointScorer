@@ -8,10 +8,8 @@ import com.etologic.pointscorer.app.main.activity.MainActivityViewModel.Companio
 import com.etologic.pointscorer.app.main.activity.MainActivityViewModel.Companion.MainScreens.MENU
 import com.etologic.pointscorer.data.repositories.players.PlayersRepository
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-class MainActivityViewModel
-@Inject internal constructor(private val playersRepository: PlayersRepository) : ViewModel() {
+class MainActivityViewModel(private val playersRepository: PlayersRepository) : ViewModel() {
     
     private val _screen = MutableLiveData<MainScreens>()
     private val _initialPoints = MutableLiveData<Int>()

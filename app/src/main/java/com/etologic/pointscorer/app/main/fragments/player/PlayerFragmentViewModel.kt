@@ -8,10 +8,8 @@ import com.etologic.pointscorer.data.exceptions.MaxPointsReachedException
 import com.etologic.pointscorer.data.exceptions.MinPointsReachedException
 import com.etologic.pointscorer.data.repositories.players.PlayersRepository
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
-class PlayerFragmentViewModel
-@Inject internal constructor(private val playersRepository: PlayersRepository) : ViewModel() {
+class PlayerFragmentViewModel(private val playersRepository: PlayersRepository) : ViewModel() {
 
     var playerId: Int = 0
     var gamePlayersNum: Int? = null
