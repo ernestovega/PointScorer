@@ -12,10 +12,16 @@ plugins {
 kotlin {
     jvmToolchain(17)
 
-    androidLibrary {
+    compilerOptions {
+        // Room KMP generates an `actual object` for the expect AppDatabaseConstructor.
+        freeCompilerArgs.add("-Xexpect-actual-classes")
+    }
+
+    android {
         namespace = "com.etologic.pointscorer.shared"
-        compileSdk = 36
-        minSdk = 23
+        // Compose Multiplatform 1.13 (AndroidX Compose 1.13) needs compileSdk 37.1 and minSdk 24.
+        compileSdk { version = release(37) { minorApiLevel = 1 } }
+        minSdk = 24
         androidResources { enable = true }
         withHostTestBuilder {}.configure {
             isIncludeAndroidResources = true

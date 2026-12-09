@@ -1,11 +1,13 @@
 package com.etologic.pointscorer.app
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Rule
@@ -30,18 +32,24 @@ class AppFlowTest {
         runCatching { compose.onNodeWithTag(tag).assertTextEquals(text) }.isSuccess
     }
 
+    private fun scrollTo(tag: String): SemanticsNodeInteraction {
+        compose.onNodeWithTag("newGameForm").performScrollToNode(hasTestTag(tag))
+        return compose.onNodeWithTag(tag)
+    }
+
     @Test
     fun createAGameScoreAndSeeItInTheList() {
         waitFor("newGame")
         compose.onNodeWithTag("newGame").performClick()
 
-        waitFor("createGame")
+        // The form is a lazy list: the create button and some players are only composed once scrolled to.
+        waitFor("newGameForm")
         compose.onNodeWithTag("gameName").performTextReplacement("Friday")
         compose.onNodeWithTag("initialPoints").performTextReplacement("20")
         compose.onNodeWithTag("morePlayers").performClick()
-        compose.onNodeWithTag("playersCount").assertTextEquals("3")
-        compose.onNodeWithTag("playerName_0").performTextReplacement("Ana")
-        compose.onNodeWithTag("createGame").performClick()
+        waitForText("playersCount", "3")
+        scrollTo("playerName_0").performTextReplacement("Ana")
+        scrollTo("createGame").performClick()
 
         waitFor("points_2")
         waitForText("points_0", "20")

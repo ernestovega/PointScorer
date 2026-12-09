@@ -215,6 +215,7 @@ fun PlayerCard(
         ) {
             QuickButtons(
                 compact = size < 200.dp,
+                maxWidth = maxWidth,
                 onAdd = { delta -> add(delta); quickButtonsTick++ },
             )
         }
@@ -260,10 +261,12 @@ private fun RepeatingTouchArea(label: String, onStep: () -> Unit, modifier: Modi
 }
 
 @Composable
-private fun QuickButtons(compact: Boolean, onAdd: (Int) -> Unit) {
-    val buttonSize: Dp = if (compact) 40.dp else 52.dp
+private fun QuickButtons(compact: Boolean, maxWidth: Dp, onAdd: (Int) -> Unit) {
+    val spacing = if (compact) 2.dp else 6.dp
+    // The 4 buttons, their spacing and the row padding must fit in the card, or "+10" wraps.
+    val buttonSize: Dp = min(if (compact) 40.dp else 52.dp, (maxWidth - 8.dp - spacing * 3 - 8.dp) / 4)
     Row(
-        horizontalArrangement = Arrangement.spacedBy(if (compact) 2.dp else 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(spacing),
         modifier = Modifier
             .background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(24.dp))
             .padding(4.dp)
@@ -280,6 +283,8 @@ private fun QuickButtons(compact: Boolean, onAdd: (Int) -> Unit) {
                     if (delta > 0) "+$delta" else "$delta",
                     color = if (delta > 0) UpGreen else DownRed,
                     style = TextStyle(fontSize = if (compact) 14.sp else 18.sp),
+                    maxLines = 1,
+                    softWrap = false,
                 )
             }
         }

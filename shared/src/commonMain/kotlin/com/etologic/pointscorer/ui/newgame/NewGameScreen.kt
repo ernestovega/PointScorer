@@ -210,7 +210,8 @@ fun NewGameContent(
 
 @Composable
 private fun Section(content: @Composable () -> Unit) {
-    Card(colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.6f))) {
+    // contentColor: a translucent container has no matching content colour, so text would be black.
+    Card(colors = CardDefaults.cardColors(containerColor = Color.Black.copy(alpha = 0.6f), contentColor = Color.White)) {
         Column(Modifier.padding(16.dp)) { content() }
     }
 }

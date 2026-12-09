@@ -47,7 +47,12 @@ fun PointScorerTheme(content: @Composable () -> Unit) {
         colorScheme = darkColorScheme(
             primary = Orange,
             onPrimary = Color.Black,
+            // Without these the FAB and tonal buttons get Material's default purple.
+            primaryContainer = Orange,
+            onPrimaryContainer = Color.Black,
             secondary = Orange,
+            secondaryContainer = Color(0xFF5C3A1E),
+            onSecondaryContainer = Color.White,
             tertiary = UpGreen,
             error = Color(0xFFFF5449),
         ),

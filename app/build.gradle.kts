@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.etologic.pointscorer"
-    compileSdk = 36
+    // Compose Multiplatform 1.13 (AndroidX Compose 1.13) needs compileSdk 37.1 and minSdk 24.
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     buildFeatures {
         compose = true
@@ -14,7 +15,7 @@ android {
 
     defaultConfig {
         applicationId = "com.etologic.pointscorer"
-        minSdk = 23
+        minSdk = 24
         targetSdk = 36
         // The release workflow passes these from the git tag (v2.2.0 -> versionName 2.2.0, versionCode 20200).
         versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 9

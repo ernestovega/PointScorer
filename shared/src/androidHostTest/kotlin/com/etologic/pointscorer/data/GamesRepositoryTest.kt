@@ -38,7 +38,7 @@ class GamesRepositoryTest {
     private suspend fun game(id: Long) = repository.observeGame(id).first()!!
 
     @Test
-    fun `a new game starts every player at the initial points, in order`() = runBlocking {
+    fun `a new game starts every player at the initial points, in order`() = runBlocking<Unit> {
         val id = repository.createGame("Friday", 50, players("Ana", "Bea", "Carlos"))
 
         val game = game(id)
@@ -49,7 +49,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `points change by any amount and stay within the limits`() = runBlocking {
+    fun `points change by any amount and stay within the limits`() = runBlocking<Unit> {
         val id = repository.createGame("Limits", 9990, players("Ana"))
         val ana = game(id).players.single()
 
@@ -63,7 +63,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `resetting a player or the whole game goes back to the initial points`() = runBlocking {
+    fun `resetting a player or the whole game goes back to the initial points`() = runBlocking<Unit> {
         val id = repository.createGame("Reset", 100, players("Ana", "Bea"))
         val (ana, bea) = game(id).sortedPlayers
         repository.addPoints(id, ana.id, 7)
@@ -77,7 +77,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `the list shows the most recently played game first`() = runBlocking {
+    fun `the list shows the most recently played game first`() = runBlocking<Unit> {
         val first = repository.createGame("First", 100, players("Ana"))
         clock = 2_000
         repository.createGame("Second", 100, players("Bea"))
@@ -89,7 +89,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `duplicating keeps the players and restarts the points`() = runBlocking {
+    fun `duplicating keeps the players and restarts the points`() = runBlocking<Unit> {
         val id = repository.createGame("Original", 20, players("Ana", "Bea"))
         repository.addPoints(id, game(id).sortedPlayers.first().id, 4)
         repository.setAlwaysShowQuickButtons(id, true)
@@ -104,7 +104,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `deleting a game removes its players`() = runBlocking {
+    fun `deleting a game removes its players`() = runBlocking<Unit> {
         val id = repository.createGame("Gone", 100, players("Ana", "Bea"))
         repository.deleteGame(id)
         assertThat(repository.observeGame(id).first()).isNull()
@@ -112,7 +112,7 @@ class GamesRepositoryTest {
     }
 
     @Test
-    fun `new games default to the initial points of the last game`() = runBlocking {
+    fun `new games default to the initial points of the last game`() = runBlocking<Unit> {
         assertThat(repository.defaultInitialPoints()).isEqualTo(GamesRepository.DEFAULT_INITIAL_POINTS)
         repository.createGame("Golf", 0, players("Ana"))
         assertThat(repository.defaultInitialPoints()).isEqualTo(0)

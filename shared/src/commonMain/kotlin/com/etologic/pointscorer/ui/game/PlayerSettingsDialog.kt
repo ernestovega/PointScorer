@@ -6,6 +6,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.maxLengthTrim
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -34,7 +38,9 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlayerSettingsDialog(player: PlayerEntity, onDismiss: () -> Unit, onSave: (PlayerEntity) -> Unit) {
-    var name by remember(player.id) { mutableStateOf(player.name) }
+    // TextFieldState, not value/onValueChange: the old overload never gets idle inside a dialog in
+    // Robolectric tests (Compose 1.13), and this one handles the max length as an input transformation.
+    val name = remember(player.id) { TextFieldState(player.name) }
     var color by remember(player.id) { mutableStateOf(player.color) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -42,10 +48,10 @@ fun PlayerSettingsDialog(player: PlayerEntity, onDismiss: () -> Unit, onSave: (P
         text = {
             Column {
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it.take(MAX_NAME_LENGTH) },
+                    state = name,
+                    inputTransformation = InputTransformation.maxLengthTrim(MAX_NAME_LENGTH),
                     label = { Text(stringResource(Res.string.player_name)) },
-                    singleLine = true,
+                    lineLimits = TextFieldLineLimits.SingleLine,
                     modifier = Modifier.fillMaxWidth().testTag("editName"),
                 )
                 Text(stringResource(Res.string.color), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp, bottom = 8.dp))
@@ -58,7 +64,7 @@ fun PlayerSettingsDialog(player: PlayerEntity, onDismiss: () -> Unit, onSave: (P
         },
         confirmButton = {
             TextButton(
-                onClick = { onSave(player.copy(name = name.trim().ifEmpty { player.name }, color = color)) },
+                onClick = { onSave(player.copy(name = name.text.toString().trim().ifEmpty { player.name }, color = color)) },
                 modifier = Modifier.testTag("savePlayer"),
             ) { Text(stringResource(Res.string.save)) }
         },

@@ -101,7 +101,7 @@ fun HistoryContent(
         topBar = {
             CenterAlignedTopAppBar(
                 title = { Text(stringResource(Res.string.app_name)) },
-                colors = TopAppBarDefaults.centerAlignedTopAppBarColors(containerColor = Color.Black.copy(alpha = 0.55f)),
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Black.copy(alpha = 0.55f)),
             )
         },
         floatingActionButton = {
