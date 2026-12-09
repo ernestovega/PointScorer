@@ -78,7 +78,7 @@ fun NewGameScreen(
         onBack = onBack,
         onNameChange = viewModel::setName,
         onInitialPointsChange = viewModel::setInitialPoints,
-        onPlayersCountChange = viewModel::setPlayersCount,
+        onPlayersCountChange = viewModel::changePlayersCount,
         onPlayerNameChange = viewModel::setPlayerName,
         onPlayerColorChange = viewModel::setPlayerColor,
         onCreate = { viewModel.create(onGameCreated) },
@@ -92,6 +92,7 @@ fun NewGameContent(
     onBack: () -> Unit,
     onNameChange: (String) -> Unit,
     onInitialPointsChange: (String) -> Unit,
+    /** -1 or +1. */
     onPlayersCountChange: (Int) -> Unit,
     onPlayerNameChange: (Int, String) -> Unit,
     onPlayerColorChange: (Int, Long) -> Unit,
@@ -150,7 +151,7 @@ fun NewGameContent(
                             Text(stringResource(Res.string.number_of_players), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                             val fewer = stringResource(Res.string.fewer_players)
                             FilledTonalIconButton(
-                                onClick = { onPlayersCountChange(state.players.size - 1) },
+                                onClick = { onPlayersCountChange(-1) },
                                 enabled = state.players.size > 1,
                                 modifier = Modifier.testTag("fewerPlayers").semantics { contentDescription = fewer },
                             ) { Text("−", style = MaterialTheme.typography.titleLarge) }
@@ -161,7 +162,7 @@ fun NewGameContent(
                                 modifier = Modifier.widthIn(min = 56.dp).testTag("playersCount"),
                             )
                             FilledTonalIconButton(
-                                onClick = { onPlayersCountChange(state.players.size + 1) },
+                                onClick = { onPlayersCountChange(1) },
                                 enabled = state.players.size < MAX_PLAYERS,
                                 modifier = Modifier.testTag("morePlayers"),
                             ) { Icon(Icons.Default.Add, contentDescription = stringResource(Res.string.more_players)) }

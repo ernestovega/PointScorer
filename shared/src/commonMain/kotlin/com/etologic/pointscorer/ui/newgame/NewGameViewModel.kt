@@ -15,6 +15,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.jetbrains.compose.resources.getString
 
 data class NewPlayerForm(val name: String, val color: Long = DEFAULT_PLAYER_COLOR)
@@ -58,13 +60,21 @@ class NewGameViewModel(private val repository: GamesRepository) : ViewModel() {
     fun setPlayerColor(index: Int, color: Long) =
         _state.update { it.copy(players = it.players.mapIndexed { i, p -> if (i == index) p.copy(color = color) else p }) }
 
-    fun setPlayersCount(count: Int) {
-        val target = count.coerceIn(1, MAX_PLAYERS)
+    private val playersMutex = Mutex()
+
+    /** Adds or removes players at the end. Taps are applied one after another, so fast taps all count. */
+    fun changePlayersCount(delta: Int) {
         viewModelScope.launch {
-            val current = _state.value.players
-            val players = if (target <= current.size) current.take(target)
-            else current + (current.size until target).map { NewPlayerForm(defaultName(it)) }
-            _state.update { it.copy(players = players) }
+            playersMutex.withLock {
+                val size = _state.value.players.size
+                val target = (size + delta).coerceIn(1, MAX_PLAYERS)
+                if (target > size) {
+                    val added = (size until target).map { NewPlayerForm(defaultName(it)) }
+                    _state.update { it.copy(players = it.players + added) }
+                } else {
+                    _state.update { it.copy(players = it.players.take(target)) }
+                }
+            }
         }
     }
 
