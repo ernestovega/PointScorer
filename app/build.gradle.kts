@@ -15,11 +15,29 @@ android {
         applicationId = "com.etologic.pointscorer"
         minSdk = 23
         targetSdk = 36
-        versionCode = 9
-        versionName = "2.1.0"
+        // The release workflow passes these from the git tag (v2.2.0 -> versionName 2.2.0, versionCode 20200).
+        versionCode = providers.gradleProperty("versionCode").orNull?.toInt() ?: 9
+        versionName = providers.gradleProperty("versionName").orNull ?: "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Every instrumented test runs in its own process with wiped app data (see testOptions).
         testInstrumentationRunnerArguments["clearPackageData"] = "true"
+    }
+
+    // Release signing comes from the environment (GitHub secrets in CI) or ~/.gradle/gradle.properties
+    // locally. Without it the release build is left unsigned, which is enough for lint and CI builds.
+    fun secret(name: String): String? =
+        providers.environmentVariable(name).orNull ?: providers.gradleProperty(name).orNull
+    val releaseKeystore = secret("RELEASE_KEYSTORE_PATH")
+
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = secret("RELEASE_KEYSTORE_PASSWORD")
+                keyAlias = secret("RELEASE_KEY_ALIAS")
+                keyPassword = secret("RELEASE_KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
@@ -36,6 +54,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfigs.findByName("release")?.let { signingConfig = it }
         }
     }
 
