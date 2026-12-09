@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "PointScorer"
 include(":app")
+include(":shared")

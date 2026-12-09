@@ -1,0 +1,49 @@
+<resources>
+    <string name="games">Partidas</string>
+    <string name="new_game">Nueva partida</string>
+    <string name="no_games_yet">Aún no hay partidas</string>
+    <string name="no_games_hint">Crea una con los jugadores que quieras. Cada partida guarda sus propios puntos.</string>
+    <string name="players_count">%1$d jugadores</string>
+    <string name="one_player_count">1 jugador</string>
+    <string name="duplicate">Duplicar</string>
+    <string name="duplicate_name">%1$s (copia)</string>
+    <string name="reset_points">Reiniciar puntos</string>
+    <string name="delete">Borrar</string>
+    <string name="delete_game_question">¿Borrar \"%1$s\"?</string>
+    <string name="delete_game_message">Se perderán la partida y sus puntos.</string>
+    <string name="game_options">Opciones de la partida</string>
+
+    <string name="game_name">Nombre de la partida</string>
+    <string name="default_game_name">Partida %1$d</string>
+    <string name="number_of_players">Jugadores</string>
+    <string name="fewer_players">Menos jugadores</string>
+    <string name="more_players">Más jugadores</string>
+    <string name="initial_points">Puntos iniciales</string>
+    <string name="error_initial_points">Escribe un número entre -999 y 9999</string>
+    <string name="player_names">Nombres</string>
+    <string name="player_n">Jugador %1$d</string>
+    <string name="create_game">Empezar partida</string>
+    <string name="back">Atrás</string>
+    <string name="change_color">Cambiar color</string>
+
+    <string name="player_options">Opciones de %1$s</string>
+    <string name="edit_player">Editar jugador</string>
+    <string name="restore_player_points">Reiniciar los puntos de %1$s</string>
+    <string name="restore_all_points">Reiniciar los puntos de todos</string>
+    <string name="always_show_quick_buttons">Mostrar siempre +5 / +10</string>
+    <string name="quick_buttons">Botones rápidos +5 / +10</string>
+    <string name="back_to_games">Volver a las partidas</string>
+    <string name="are_you_sure">¿Seguro?</string>
+    <string name="restart_x_points_to_y">%1$s volverá a %2$d puntos.</string>
+    <string name="restart_all_points_to_y">Todos volverán a %1$d puntos.</string>
+    <string name="add_points">Sumar %1$d</string>
+    <string name="subtract_points">Restar %1$d</string>
+    <string name="player_name">Nombre</string>
+    <string name="color">Color</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="ok">Aceptar</string>
+
+    <string name="imported_game_name">Partida guardada de %1$d jugadores</string>
+    <string name="imported_one_player_game_name">Partida guardada de 1 jugador</string>
+</resources>

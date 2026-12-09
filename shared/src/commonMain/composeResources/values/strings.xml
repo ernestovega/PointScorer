@@ -1,0 +1,55 @@
+<resources>
+    <string name="app_name">Point Scorer</string>
+
+    <!-- Games list -->
+    <string name="games">Games</string>
+    <string name="new_game">New game</string>
+    <string name="no_games_yet">No games yet</string>
+    <string name="no_games_hint">Create one with any number of players. Each game keeps its own scores.</string>
+    <string name="players_count">%1$d players</string>
+    <string name="one_player_count">1 player</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="duplicate_name">%1$s (copy)</string>
+    <string name="reset_points">Reset points</string>
+    <string name="delete">Delete</string>
+    <string name="delete_game_question">Delete \"%1$s\"?</string>
+    <string name="delete_game_message">The game and its scores will be lost.</string>
+    <string name="game_options">Game options</string>
+
+    <!-- New game -->
+    <string name="game_name">Game name</string>
+    <string name="default_game_name">Game %1$d</string>
+    <string name="number_of_players">Players</string>
+    <string name="fewer_players">Fewer players</string>
+    <string name="more_players">More players</string>
+    <string name="initial_points">Initial points</string>
+    <string name="error_initial_points">Enter a number between -999 and 9999</string>
+    <string name="player_names">Names</string>
+    <string name="player_n">Player %1$d</string>
+    <string name="create_game">Start game</string>
+    <string name="back">Back</string>
+    <string name="change_color">Change colour</string>
+
+    <!-- Game -->
+    <string name="player_options">Options for %1$s</string>
+    <string name="edit_player">Edit player</string>
+    <string name="restore_player_points">Reset %1$s\'s points</string>
+    <string name="restore_all_points">Reset everybody\'s points</string>
+    <string name="always_show_quick_buttons">Always show +5 / +10</string>
+    <string name="quick_buttons">Quick +5 / +10 buttons</string>
+    <string name="back_to_games">Back to games</string>
+    <string name="are_you_sure">Are you sure?</string>
+    <string name="restart_x_points_to_y">%1$s will go back to %2$d points.</string>
+    <string name="restart_all_points_to_y">Everybody will go back to %1$d points.</string>
+    <string name="add_points">Add %1$d</string>
+    <string name="subtract_points">Subtract %1$d</string>
+    <string name="player_name">Name</string>
+    <string name="color">Colour</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+
+    <!-- Import of the scores saved by version 2 -->
+    <string name="imported_game_name">Saved %1$d-player game</string>
+    <string name="imported_one_player_game_name">Saved 1-player game</string>
+</resources>

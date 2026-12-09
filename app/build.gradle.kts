@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
 }
 
@@ -8,7 +9,7 @@ android {
     compileSdk = 36
 
     buildFeatures {
-        viewBinding = true
+        compose = true
     }
 
     defaultConfig {
@@ -94,40 +95,40 @@ roborazzi {
 }
 
 dependencies {
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.kotlinx.coroutines.android)
+    implementation(project(":shared"))
 
+    implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.fragment.ktx)
+    implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
-    implementation(libs.androidx.lifecycle.livedata.ktx)
+    implementation(libs.compose.runtime)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
 
     implementation(platform(libs.koin.bom))
     implementation(libs.koin.android)
 
-    // Unit + Robolectric + screenshot tests (src/test)
+    // Unit, Robolectric and screenshot tests (src/test)
     testImplementation(libs.junit)
     testImplementation(libs.truth)
-    testImplementation(libs.mockk)
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation(libs.androidx.arch.core.testing)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core.ktx)
     testImplementation(libs.androidx.test.ext.junit.ktx)
-    testImplementation(libs.androidx.test.espresso.core)
+    testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.roborazzi)
+    testImplementation(libs.roborazzi.compose)
     testImplementation(libs.roborazzi.junit.rule)
     testImplementation(platform(libs.koin.bom))
-    testImplementation(libs.koin.test.junit4)
+    testImplementation(libs.koin.test)
+    debugImplementation(libs.compose.ui.test.manifest)
 
     // Instrumented UI tests (src/androidTest)
     androidTestImplementation(libs.androidx.test.core.ktx)
     androidTestImplementation(libs.androidx.test.runner)
     androidTestImplementation(libs.androidx.test.rules)
     androidTestImplementation(libs.androidx.test.ext.junit.ktx)
-    androidTestImplementation(libs.androidx.test.espresso.core)
+    androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.truth)
     androidTestUtil(libs.androidx.test.orchestrator)
 }

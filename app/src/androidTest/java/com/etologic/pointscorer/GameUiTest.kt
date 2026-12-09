@@ -1,193 +1,89 @@
 package com.etologic.pointscorer
 
-import android.widget.EditText
-import androidx.core.content.ContextCompat
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.action.ViewActions.click
-import androidx.test.espresso.action.ViewActions.closeSoftKeyboard
-import androidx.test.espresso.action.ViewActions.replaceText
-import androidx.test.espresso.assertion.ViewAssertions.doesNotExist
-import androidx.test.espresso.assertion.ViewAssertions.matches
-import androidx.test.espresso.matcher.RootMatchers.isDialog
-import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
-import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
-import androidx.test.espresso.matcher.ViewMatchers.withId
-import androidx.test.espresso.matcher.ViewMatchers.withText
-import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextReplacement
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
-import com.etologic.pointscorer.app.main.activity.MainActivity
+import com.etologic.pointscorer.app.MainActivity
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Espresso tests of the game screens and the player shield, run on a device or emulator. */
+/** End-to-end flows on a device or emulator. Each test starts with wiped app data (see build.gradle.kts). */
 @RunWith(AndroidJUnit4::class)
 class GameUiTest {
 
     @get:Rule
-    val activityRule = ActivityScenarioRule(MainActivity::class.java)
+    val compose = createAndroidComposeRule<MainActivity>()
 
-    private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
-
-    private fun openGame(button: Int) {
-        waitForMenu()
-        onView(withId(button)).perform(click())
+    private fun waitFor(tag: String) = compose.waitUntil(10_000) {
+        compose.onAllNodes(hasTestTag(tag)).fetchSemanticsNodes().isNotEmpty()
     }
 
-    private fun openPlayerMenu(playerFrame: Int, item: Int) {
-        inPlayer(playerFrame, R.id.ibMenu).perform(tap())
-        onView(withText(item)).inRoot(isPlatformPopup()).perform(click())
+    private fun waitForText(tag: String, text: String) = compose.waitUntil(10_000) {
+        runCatching { compose.onNodeWithTag(tag).assertTextEquals(text) }.isSuccess
     }
 
-    private fun confirmDialog() {
-        onView(withText(android.R.string.ok)).inRoot(isDialog()).perform(click())
+    private fun points(tag: String): Int {
+        val node = compose.onNodeWithTag(tag).fetchSemanticsNode()
+        return node.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString("").toInt()
     }
 
-    @Test
-    fun upAndDownChangeThePoints() {
-        openGame(R.id.btMain1Player)
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("100")
-
-        onView(withId(R.id.btUp)).perform(click())
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("101")
-        onView(withId(R.id.tvUpCount)).check(matches(withText("+1")))
-
-        onView(withId(R.id.btDown)).perform(click(), click())
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("99")
+    private fun createGame(players: Int, initialPoints: String = "100") {
+        waitFor("newGame")
+        compose.onNodeWithTag("newGame").performClick()
+        waitFor("createGame")
+        compose.onNodeWithTag("initialPoints").performTextReplacement(initialPoints)
+        repeat(players - 2) { compose.onNodeWithTag("morePlayers").performClick() }
+        compose.onNodeWithTag("playersCount").assertTextEquals(players.toString())
+        compose.onNodeWithTag("createGame").performClick()
+        waitFor("points_0")
     }
 
     @Test
-    fun everyPlayerKeepsItsOwnPoints() {
-        openGame(R.id.btMain2Player)
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("100")
-        inPlayer(R.id.flPlayer22, R.id.tvPointsPlayer).hasTextEventually("100")
-
-        inPlayer(R.id.flPlayer21, R.id.btUp).perform(tap(), tap(), tap())
-        inPlayer(R.id.flPlayer22, R.id.btDown).perform(tap())
-
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("103")
-        inPlayer(R.id.flPlayer22, R.id.tvPointsPlayer).hasTextEventually("99")
+    fun tapsAddAndSubtractOnePoint() {
+        createGame(players = 2)
+        waitForText("points_0", "100")
+        compose.onNodeWithTag("up_1").performClick()
+        compose.onNodeWithTag("up_1").performClick()
+        waitForText("points_1", "102")
+        compose.onNodeWithTag("down_0").performClick()
+        waitForText("points_0", "99")
     }
 
     @Test
-    fun everyGameShowsAllItsPlayers() {
-        val games = listOf(
-            R.id.btMain1Player to listOf(R.id.flPlayer11),
-            R.id.btMain4Player to listOf(R.id.flPlayer41, R.id.flPlayer42, R.id.flPlayer43, R.id.flPlayer44),
-            R.id.btMain8Player to listOf(
-                R.id.flPlayer81, R.id.flPlayer82, R.id.flPlayer83, R.id.flPlayer84,
-                R.id.flPlayer85, R.id.flPlayer86, R.id.flPlayer87, R.id.flPlayer88,
-            ),
-        )
-        games.forEach { (button, frames) ->
-            openGame(button)
-            frames.forEach { inPlayer(it, R.id.tvPointsPlayer).hasTextEventually("100") }
-            androidx.test.espresso.Espresso.pressBack()
-        }
+    fun holdingKeepsCounting() {
+        createGame(players = 1)
+        compose.onNodeWithTag("up_0").performTouchInput { longClick(durationMillis = 2_000) }
+        compose.waitUntil(10_000) { points("points_0") > 105 }
     }
 
     @Test
-    fun pointsSurviveARotationOrRecreation() {
-        openGame(R.id.btMain2Player)
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("100")
-        inPlayer(R.id.flPlayer21, R.id.btUp).perform(tap())
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("101")
-
-        activityRule.scenario.recreate()
-
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("101")
-        inPlayer(R.id.flPlayer22, R.id.tvPointsPlayer).hasTextEventually("100")
+    fun quickButtonsAddFiveAndTen() {
+        createGame(players = 3)
+        compose.onAllNodes(hasTestTag("menu"))[2].performClick()
+        compose.onNode(hasText("Quick +5 / +10 buttons").or(hasText("Botones rápidos +5 / +10"))).performClick()
+        waitFor("quick_10")
+        compose.onNodeWithTag("quick_10").performClick()
+        compose.onNodeWithTag("quick_-5").performClick()
+        waitForText("points_2", "105")
     }
 
     @Test
-    fun cannotGoOverTheMaximum() {
-        waitForMenu()
-        onView(withId(R.id.etMainInitialPoints)).perform(replaceText("9999"), closeSoftKeyboard())
-        onView(withId(R.id.btMain1Player)).perform(click())
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("9999")
-
-        onView(withId(R.id.btUp)).perform(click())
-
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("9999")
-        onView(withId(R.id.tvUpCount)).check(matches(withText("")))
-    }
-
-    @Test
-    fun settingsChangeTheNameAndColor() {
-        openGame(R.id.btMain1Player)
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("100")
-
-        openPlayerMenu(R.id.flPlayer11, R.string.settings)
-        onView(withId(R.id.etName)).inRoot(isDialog()).perform(replaceText("Ernesto"), closeSoftKeyboard())
-        onView(withId(R.id.vColorRed)).inRoot(isDialog()).perform(click())
-        onView(withId(R.id.btOk)).inRoot(isDialog()).perform(click())
-
-        onView(withId(R.id.etName)).hasTextEventually("Ernesto")
-        val red = ContextCompat.getColor(context, R.color.red)
-        onView(withId(R.id.etName)).check { view, _ -> assertThat((view as EditText).currentTextColor).isEqualTo(red) }
-        onView(withId(R.id.tvPointsPlayer)).check { view, _ ->
-            assertThat((view as android.widget.TextView).currentTextColor).isEqualTo(red)
-        }
-    }
-
-    @Test
-    fun nameAndColorAreRememberedWhenReopeningTheGame() {
-        openGame(R.id.btMain1Player)
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("100")
-        openPlayerMenu(R.id.flPlayer11, R.string.settings)
-        onView(withId(R.id.etName)).inRoot(isDialog()).perform(replaceText("Lola"), closeSoftKeyboard())
-        onView(withId(R.id.btOk)).inRoot(isDialog()).perform(click())
-        onView(withId(R.id.etName)).hasTextEventually("Lola")
-
-        androidx.test.espresso.Espresso.pressBack()
-        onView(withId(R.id.btMain1Player)).perform(click())
-
-        onView(withId(R.id.etName)).hasTextEventually("Lola")
-    }
-
-    @Test
-    fun restorePointsResetsOnlyThatPlayer() {
-        openGame(R.id.btMain2Player)
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("100")
-        inPlayer(R.id.flPlayer21, R.id.btUp).perform(tap(), tap())
-        inPlayer(R.id.flPlayer22, R.id.btUp).perform(tap())
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("102")
-        inPlayer(R.id.flPlayer22, R.id.tvPointsPlayer).hasTextEventually("101")
-
-        openPlayerMenu(R.id.flPlayer21, R.string.restore_points)
-        confirmDialog()
-
-        inPlayer(R.id.flPlayer21, R.id.tvPointsPlayer).hasTextEventually("100")
-        inPlayer(R.id.flPlayer22, R.id.tvPointsPlayer).hasTextEventually("101")
-    }
-
-    @Test
-    fun restoreAllPointsResetsEveryPlayerOfTheGame() {
-        openGame(R.id.btMain3Player)
-        listOf(R.id.flPlayer31, R.id.flPlayer32, R.id.flPlayer33).forEach {
-            inPlayer(it, R.id.tvPointsPlayer).hasTextEventually("100")
-            inPlayer(it, R.id.btDown).perform(tap())
-            inPlayer(it, R.id.tvPointsPlayer).hasTextEventually("99")
-        }
-
-        openPlayerMenu(R.id.flPlayer32, R.string.restore_all_points)
-        confirmDialog()
-
-        listOf(R.id.flPlayer31, R.id.flPlayer32, R.id.flPlayer33).forEach {
-            inPlayer(it, R.id.tvPointsPlayer).hasTextEventually("100")
-        }
-    }
-
-    @Test
-    fun onePlayerGameHasNoRestoreAllPointsOption() {
-        openGame(R.id.btMain1Player)
-        onView(withId(R.id.tvPointsPlayer)).hasTextEventually("100")
-
-        onView(withId(R.id.ibMenu)).perform(click())
-
-        onView(withText(R.string.restore_points)).inRoot(isPlatformPopup()).check(matches(isDisplayed()))
-        onView(withText(R.string.restore_all_points)).inRoot(isPlatformPopup()).check(doesNotExist())
+    fun manyPlayersScroll() {
+        createGame(players = 12)
+        waitFor("playersGrid")
+        assertThat(compose.onAllNodes(hasTestTag("points_11")).fetchSemanticsNodes()).isEmpty()
+        compose.onNodeWithTag("playersGrid").performTouchInput { swipeUp() }
+        compose.onNodeWithTag("playersGrid").performTouchInput { swipeUp() }
+        waitFor("points_11")
     }
 }

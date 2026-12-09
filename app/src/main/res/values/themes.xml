@@ -1,0 +1,6 @@
+<resources>
+    <!-- The UI is Compose; this only colours the window before the first frame. -->
+    <style name="Theme.PointScorer" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

@@ -1,189 +1,123 @@
 package com.etologic.pointscorer.screenshots
 
-import android.view.View
-import android.widget.EditText
-import androidx.test.core.app.ActivityScenario
-import androidx.test.espresso.Espresso.onView
-import androidx.test.espresso.matcher.ViewMatchers.isRoot
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import com.etologic.pointscorer.R
-import com.etologic.pointscorer.app.main.activity.MainActivity
-import com.etologic.pointscorer.app.main.fragments.MenuFragment
-import com.etologic.pointscorer.app.main.fragments.player.PlayerFragment
-import com.etologic.pointscorer.app.main.fragments.player.PlayerSettingsDialogFragment
-import com.etologic.pointscorer.testutils.finishAnimations
-import com.etologic.pointscorer.testutils.playerFragments
-import com.etologic.pointscorer.testutils.waitForPlayersLoaded
-import com.etologic.pointscorer.testutils.waitUntil
-import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
+import com.etologic.pointscorer.data.GameEntity
+import com.etologic.pointscorer.data.GameWithPlayers
+import com.etologic.pointscorer.data.PlayerEntity
+import com.etologic.pointscorer.ui.game.GameContent
+import com.etologic.pointscorer.ui.game.PlayerSettingsDialog
+import com.etologic.pointscorer.ui.history.HistoryContent
+import com.etologic.pointscorer.ui.newgame.NewGameContent
+import com.etologic.pointscorer.ui.newgame.NewGameState
+import com.etologic.pointscorer.ui.newgame.NewPlayerForm
+import com.etologic.pointscorer.ui.theme.PlayerColors
+import com.etologic.pointscorer.ui.theme.PointScorerTheme
+import com.etologic.pointscorer.ui.theme.WoodBackground
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
-import com.github.takahirom.roborazzi.captureScreenRoboImage
-import org.junit.After
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * Screenshot tests rendered on the JVM with Robolectric native graphics and compared by Roborazzi.
- * Reference images live in app/src/test/screenshots.
- *
- *   ./gradlew recordRoborazziDebug   (after an intended UI change)
- *   ./gradlew verifyRoborazziDebug   (in CI)
+ * Screenshot tests of every screen, rendered on the JVM (Robolectric + Roborazzi).
+ * References are in src/test/screenshots; see the README there.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class ScreenshotTest {
 
-    private var scenario: ActivityScenario<MainActivity>? = null
+    @get:Rule
+    val compose = createComposeRule()
 
-    @After
-    fun tearDown() {
-        scenario?.close()
+    private fun capture(name: String, content: @Composable () -> Unit) {
+        compose.setContent { PointScorerTheme { WoodBackground { content() } } }
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onRoot().captureRoboImage("src/test/screenshots/$name.png")
     }
 
-    private fun launchMenu(): ActivityScenario<MainActivity> =
-        ActivityScenario.launch(MainActivity::class.java).also { scenario = it }.apply {
-            waitUntil {
-                var ready = false
-                onActivity {
-                    ready = it.supportFragmentManager.findFragmentById(R.id.flMain) is MenuFragment &&
-                        it.findViewById<EditText>(R.id.etMainInitialPoints).text.isNotEmpty()
-                }
-                ready
-            }
-            finishAnimations()
-        }
+    private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onRoot() =
+        onNode(androidx.compose.ui.test.isRoot())
 
-    private fun launchGame(button: Int, players: Int): ActivityScenario<MainActivity> =
-        launchMenu().apply {
-            onActivity { it.findViewById<View>(button).performClick() }
-            onActivity { it.waitForPlayersLoaded(players) }
-            finishAnimations()
-        }
+    private fun game(players: Int, alwaysQuick: Boolean = false) = GameWithPlayers(
+        game = GameEntity(id = 1, name = "Friday", initialPoints = 100, createdAt = 0, updatedAt = 0, alwaysShowQuickButtons = alwaysQuick),
+        players = List(players) { i ->
+            PlayerEntity(
+                id = i + 1L,
+                gameId = 1,
+                position = i,
+                name = "Player ${i + 1}",
+                color = PlayerColors[i % PlayerColors.size].let { if (it == 0xFF000000) 0xFFFFFFFF else it },
+                points = 100 + i * 7,
+            )
+        },
+    )
 
-    private fun capture(name: String) = onView(isRoot()).captureRoboImage("src/test/screenshots/$name.png")
+    private fun gameScreen(name: String, players: Int, alwaysQuick: Boolean = false) = capture(name) {
+        GameContent(
+            game = game(players, alwaysQuick),
+            onAddPoints = { _, _ -> },
+            onResetPlayer = {},
+            onResetAll = {},
+            onUpdatePlayer = {},
+            onSetAlwaysShowQuickButtons = {},
+            onBack = {},
+        )
+    }
 
     @Test
-    fun menu() {
-        launchMenu()
-        capture("menu")
+    fun historyEmpty() = capture("history_empty") {
+        HistoryContent(games = emptyList(), onNewGame = {}, onOpenGame = {}, onDelete = {}, onResetPoints = {}, onDuplicate = { _, _ -> })
     }
+
+    @Test
+    fun history() = capture("history") {
+        HistoryContent(
+            games = listOf(game(2), game(6).let { it.copy(game = it.game.copy(id = 2, name = "Board game night")) }),
+            onNewGame = {}, onOpenGame = {}, onDelete = {}, onResetPoints = {}, onDuplicate = { _, _ -> },
+        )
+    }
+
+    @Test
+    fun newGame() = capture("new_game") {
+        NewGameContent(
+            state = NewGameState(
+                loading = false,
+                name = "Game 3",
+                initialPoints = "100",
+                players = listOf(NewPlayerForm("Ana", 0xFFDA0000), NewPlayerForm("Bea"), NewPlayerForm("Carlos", 0xFF1D9BFF)),
+            ),
+            onBack = {}, onNameChange = {}, onInitialPointsChange = {}, onPlayersCountChange = {},
+            onPlayerNameChange = { _, _ -> }, onPlayerColorChange = { _, _ -> }, onCreate = {},
+        )
+    }
+
+    @Test fun game1Player() = gameScreen("game_1_player", 1)
+    @Test fun game2Players() = gameScreen("game_2_players", 2)
+    @Test fun game3Players() = gameScreen("game_3_players", 3)
+    @Test fun game4Players() = gameScreen("game_4_players", 4)
+    @Test fun game5Players() = gameScreen("game_5_players", 5)
+    @Test fun game8Players() = gameScreen("game_8_players", 8)
+    @Test fun game12Players() = gameScreen("game_12_players", 12)
+    @Test fun game4PlayersWithQuickButtons() = gameScreen("game_4_players_quick_buttons", 4, alwaysQuick = true)
 
     @Test
     @Config(qualifiers = "+land")
-    fun menu_landscape() {
-        launchMenu()
-        capture("menu_landscape")
-    }
+    fun game4PlayersLandscape() = gameScreen("game_4_players_landscape", 4)
 
     @Test
     @Config(qualifiers = RobolectricDeviceQualifiers.MediumTablet)
-    fun menu_tablet() {
-        launchMenu()
-        capture("menu_tablet")
+    fun historyTablet() = capture("history_tablet") {
+        HistoryContent(games = listOf(game(3)), onNewGame = {}, onOpenGame = {}, onDelete = {}, onResetPoints = {}, onDuplicate = { _, _ -> })
     }
 
     @Test
-    fun game_1_player() {
-        launchGame(R.id.btMain1Player, 1)
-        capture("game_1_player")
-    }
-
-    @Test
-    fun game_2_players() {
-        launchGame(R.id.btMain2Player, 2)
-        capture("game_2_players")
-    }
-
-    @Test
-    fun game_3_players() {
-        launchGame(R.id.btMain3Player, 3)
-        capture("game_3_players")
-    }
-
-    @Test
-    fun game_4_players() {
-        launchGame(R.id.btMain4Player, 4)
-        capture("game_4_players")
-    }
-
-    @Test
-    fun game_5_players() {
-        launchGame(R.id.btMain5Player, 5)
-        capture("game_5_players")
-    }
-
-    @Test
-    fun game_6_players() {
-        launchGame(R.id.btMain6Player, 6)
-        capture("game_6_players")
-    }
-
-    @Test
-    fun game_7_players() {
-        launchGame(R.id.btMain7Player, 7)
-        capture("game_7_players")
-    }
-
-    @Test
-    fun game_8_players() {
-        launchGame(R.id.btMain8Player, 8)
-        capture("game_8_players")
-    }
-
-    @Test
-    @Config(qualifiers = "+land")
-    fun game_4_players_landscape() {
-        launchGame(R.id.btMain4Player, 4)
-        capture("game_4_players_landscape")
-    }
-
-    @Test
-    fun game_2_players_after_scoring() {
-        launchGame(R.id.btMain2Player, 2).apply {
-            fun player(index: Int): PlayerFragment {
-                var player: PlayerFragment? = null
-                onActivity { activity ->
-                    player = activity.playerFragments().sortedBy { it.requireArguments().getInt(PlayerFragment.KEY_PLAYER_ID) }[index]
-                }
-                return player!!
-            }
-            fun PlayerFragment.points(): String {
-                var points = ""
-                onActivity { points = requireView().findViewById<android.widget.TextView>(R.id.tvPointsPlayer).text.toString() }
-                return points
-            }
-            fun PlayerFragment.click(id: Int) = onActivity { requireView().findViewById<View>(id).performClick() }
-
-            // One click at a time: each one is saved before the next is read
-            listOf("101", "102", "103").forEach { expected ->
-                player(0).click(R.id.btUp)
-                waitUntil(describe = { "points=${player(0).points()} expected=$expected" }) { player(0).points() == expected }
-            }
-            player(1).click(R.id.btDown)
-            waitUntil { player(1).points() == "99" }
-        }
-        // Captured before the 5 s fade out so the +3 / -1 counters are visible
-        capture("game_2_players_after_scoring")
-    }
-
-    @OptIn(ExperimentalRoborazziApi::class)
-    @Test
-    fun player_settings_dialog() {
-        launchGame(R.id.btMain1Player, 1).apply {
-            onActivity { activity ->
-                PlayerSettingsDialogFragment().apply {
-                    arguments = android.os.Bundle().apply {
-                        putInt(PlayerSettingsDialogFragment.KEY_INITIAL_COLOR, activity.getColor(R.color.green))
-                        putString(PlayerSettingsDialogFragment.KEY_INITIAL_NAME, "Ernesto")
-                    }
-                }.show(activity.supportFragmentManager, PlayerSettingsDialogFragment.TAG)
-            }
-            finishAnimations()
-        }
-        captureScreenRoboImage("src/test/screenshots/player_settings_dialog.png")
+    fun playerSettingsDialog() = capture("player_settings_dialog") {
+        PlayerSettingsDialog(player = game(1).players.single(), onDismiss = {}, onSave = {})
     }
 }

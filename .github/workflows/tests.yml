@@ -31,8 +31,8 @@ jobs:
       - name: Lint and release build
         run: ./gradlew lintDebug assembleRelease --stacktrace
 
-      - name: Unit + Robolectric tests and coverage
-        run: ./gradlew testDebugUnitTest createDebugUnitTestCoverageReport --stacktrace
+      - name: Unit, Room and Robolectric tests and coverage
+        run: ./gradlew testDebugUnitTest :shared:testAndroidHostTest createDebugUnitTestCoverageReport --stacktrace
 
       # Compares against app/src/test/screenshots. If a branch has no reference images yet, they are
       # recorded and committed to it (same-repo PRs only). Re-record later with "Record screenshots".
@@ -43,7 +43,7 @@ jobs:
           else
             echo "::warning::No reference screenshots committed yet, recording them"
             ./gradlew recordRoborazziDebug --stacktrace
-            if [ "${{ github.event_name }}" = "pull_request" ] && \
+            if [ "${{ github.event_name }}" = "push" ] || \
                [ "${{ github.event.pull_request.head.repo.full_name }}" = "${{ github.repository }}" ]; then
               git config user.name "github-actions[bot]"
               git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -60,13 +60,14 @@ jobs:
           name: unit-test-reports
           path: |
             app/build/reports/tests/testDebugUnitTest
+            shared/build/reports/tests
             app/build/reports/lint-results-debug.html
             app/build/reports/coverage/test/debug
             app/build/outputs/roborazzi
             app/src/test/screenshots
 
   instrumented:
-    name: Espresso UI tests (emulator)
+    name: Compose UI tests (emulator)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -83,7 +84,7 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
 
-      - name: Run Espresso tests
+      - name: Run UI tests
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
