@@ -118,4 +118,15 @@ class GamesRepositoryTest {
         assertThat(repository.defaultInitialPoints()).isEqualTo(0)
         assertThat(repository.nextGameNumber()).isEqualTo(2)
     }
+
+    @Test
+    fun `used backgrounds include every player's, photos too`() = runBlocking<Unit> {
+        repository.createGame("A", 100, listOf(NewPlayer("Ana", 0xFFFFFFFF, background = "shield_gold"), NewPlayer("Bea", 0xFFFFFFFF)))
+        repository.createGame("B", 100, listOf(NewPlayer("Carlos", 0xFFFFFFFF, background = PlayerBackground.photo("/files/backgrounds/a.jpg"))))
+
+        assertThat(repository.usedBackgrounds())
+            .containsExactly("shield_gold", PlayerBackground.DEFAULT, "photo:/files/backgrounds/a.jpg")
+        assertThat(PlayerBackground.photoPath("photo:/files/backgrounds/a.jpg")).isEqualTo("/files/backgrounds/a.jpg")
+        assertThat(PlayerBackground.photoPath("shield_gold")).isNull()
+    }
 }

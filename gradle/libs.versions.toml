@@ -12,6 +12,8 @@ sqlite = "2.6.2"
 ksp = "2.3.15"
 kotlinx-serialization = "1.13.0"
 kotlinx-datetime = "0.8.0"
+filekit = "0.17.1"
+coil = "3.7.0"
 androidx-compose-ui-test-manifest = "1.13.0"
 coroutines = "1.11.0"
 koin = "4.2.2"
@@ -57,6 +59,9 @@ roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose"
 room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
+filekit-core = { module = "io.github.vinceglb:filekit-core", version.ref = "filekit" }
+filekit-dialogs-compose = { module = "io.github.vinceglb:filekit-dialogs-compose", version.ref = "filekit" }
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }
 kotlinx-serialization-core = { module = "org.jetbrains.kotlinx:kotlinx-serialization-core", version.ref = "kotlinx-serialization" }
 koin-test-junit4 = { module = "io.insert-koin:koin-test-junit4" }

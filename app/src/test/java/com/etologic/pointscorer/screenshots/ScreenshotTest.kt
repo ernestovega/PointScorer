@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.etologic.pointscorer.data.GameEntity
 import com.etologic.pointscorer.data.GameWithPlayers
+import com.etologic.pointscorer.data.PlayerBackground
 import com.etologic.pointscorer.data.PlayerEntity
 import com.etologic.pointscorer.ui.game.GameContent
 import com.etologic.pointscorer.ui.game.PlayerSettingsDialog
@@ -44,7 +45,7 @@ class ScreenshotTest {
     private fun androidx.compose.ui.test.junit4.ComposeContentTestRule.onRoot() =
         onNode(androidx.compose.ui.test.isRoot())
 
-    private fun game(players: Int, alwaysQuick: Boolean = false) = GameWithPlayers(
+    private fun game(players: Int, alwaysQuick: Boolean = false, backgrounds: List<String> = emptyList()) = GameWithPlayers(
         game = GameEntity(id = 1, name = "Friday", initialPoints = 100, createdAt = 0, updatedAt = 0, alwaysShowQuickButtons = alwaysQuick),
         players = List(players) { i ->
             PlayerEntity(
@@ -54,18 +55,20 @@ class ScreenshotTest {
                 name = "Player ${i + 1}",
                 color = PlayerColors[i % PlayerColors.size].let { if (it == 0xFF000000) 0xFFFFFFFF else it },
                 points = 100 + i * 7,
+                background = backgrounds.getOrNull(i) ?: PlayerBackground.DEFAULT,
             )
         },
     )
 
-    private fun gameScreen(name: String, players: Int, alwaysQuick: Boolean = false) = capture(name) {
+    private fun gameScreen(name: String, players: Int, alwaysQuick: Boolean = false, backgrounds: List<String> = emptyList()) = capture(name) {
         GameContent(
-            game = game(players, alwaysQuick),
+            game = game(players, alwaysQuick, backgrounds),
             onAddPoints = { _, _ -> },
             onResetPlayer = {},
             onResetAll = {},
             onUpdatePlayer = {},
             onSetAlwaysShowQuickButtons = {},
+            onImportPhoto = { "" },
             onBack = {},
         )
     }
@@ -104,6 +107,7 @@ class ScreenshotTest {
     @Test fun game5Players() = gameScreen("game_5_players", 5)
     @Test fun game8Players() = gameScreen("game_8_players", 8)
     @Test fun game12Players() = gameScreen("game_12_players", 12)
+    @Test fun game6PlayersBackgrounds() = gameScreen("game_6_players_backgrounds", 6, backgrounds = listOf("shield_gold", "shield_bronze", "shield_red", "shield_blue", "shield_green", PlayerBackground.NONE))
     @Test fun game4PlayersWithQuickButtons() = gameScreen("game_4_players_quick_buttons", 4, alwaysQuick = true)
 
     @Test
@@ -118,6 +122,6 @@ class ScreenshotTest {
 
     @Test
     fun playerSettingsDialog() = capture("player_settings_dialog") {
-        PlayerSettingsDialog(player = game(1).players.single(), onDismiss = {}, onSave = {})
+        PlayerSettingsDialog(player = game(1).players.single(), onDismiss = {}, onSave = {}, onImportPhoto = { "" })
     }
 }

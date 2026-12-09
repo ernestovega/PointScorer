@@ -36,6 +36,7 @@ import com.etologic.pointscorer.resources.ok
 import com.etologic.pointscorer.resources.restart_all_points_to_y
 import com.etologic.pointscorer.resources.restart_x_points_to_y
 import com.etologic.pointscorer.ui.common.KeepScreenOn
+import io.github.vinceglb.filekit.PlatformFile
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -60,6 +61,7 @@ fun GameScreen(
         onResetAll = viewModel::resetAllPoints,
         onUpdatePlayer = viewModel::updatePlayer,
         onSetAlwaysShowQuickButtons = viewModel::setAlwaysShowQuickButtons,
+        onImportPhoto = viewModel::importPhoto,
         onBack = onBack,
     )
 }
@@ -78,6 +80,7 @@ fun GameContent(
     onResetAll: () -> Unit,
     onUpdatePlayer: (PlayerEntity) -> Unit,
     onSetAlwaysShowQuickButtons: (Boolean) -> Unit,
+    onImportPhoto: suspend (PlatformFile) -> String,
     onBack: () -> Unit,
 ) {
     val players = game.sortedPlayers
@@ -140,6 +143,7 @@ fun GameContent(
             player = current.player,
             onDismiss = { dialog = null },
             onSave = { onUpdatePlayer(it); dialog = null },
+            onImportPhoto = onImportPhoto,
         )
         is PendingDialog.ResetPlayer -> ConfirmDialog(
             message = stringResource(Res.string.restart_x_points_to_y, current.player.name, game.game.initialPoints),

@@ -97,6 +97,7 @@ roborazzi {
 
 dependencies {
     implementation(project(":shared"))
+    implementation(libs.filekit.dialogs.compose)
 
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)

@@ -25,6 +25,9 @@ interface GamesDao {
     @Query("SELECT initialPoints FROM games ORDER BY createdAt DESC LIMIT 1")
     suspend fun lastInitialPoints(): Int?
 
+    @Query("SELECT DISTINCT background FROM players")
+    suspend fun usedBackgrounds(): List<String>
+
     @Query("SELECT COUNT(*) FROM games")
     suspend fun countGames(): Int
 

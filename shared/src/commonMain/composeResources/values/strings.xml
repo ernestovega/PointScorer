@@ -52,4 +52,15 @@
     <!-- Import of the scores saved by version 2 -->
     <string name="imported_game_name">Saved %1$d-player game</string>
     <string name="imported_one_player_game_name">Saved 1-player game</string>
+    <string name="background">Background</string>
+    <string name="background_shield">Metal shield</string>
+    <string name="background_shield_gold">Gold shield</string>
+    <string name="background_shield_bronze">Bronze shield</string>
+    <string name="background_shield_red">Red shield</string>
+    <string name="background_shield_blue">Blue shield</string>
+    <string name="background_shield_green">Green shield</string>
+    <string name="background_shield_purple">Purple shield</string>
+    <string name="background_none">Just the wood</string>
+    <string name="background_photo">Your picture</string>
+    <string name="choose_photo">Choose a picture</string>
 </resources>

@@ -49,6 +49,8 @@ class GamesRepository(
 
     suspend fun deleteGame(gameId: Long) = dao.deleteGame(gameId)
 
+    suspend fun usedBackgrounds(): Set<String> = dao.usedBackgrounds().toSet()
+
     suspend fun addPoints(gameId: Long, playerId: Long, delta: Int) {
         dao.addPoints(playerId, delta, MIN_POINTS, MAX_POINTS)
         dao.touchGame(gameId, now())

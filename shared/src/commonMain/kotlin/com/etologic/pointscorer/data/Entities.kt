@@ -50,6 +50,30 @@ data class GameWithPlayers(
     val sortedPlayers: List<PlayerEntity> get() = players.sortedBy { it.position }
 }
 
+/**
+ * What is drawn behind a player's points. Stored as a string in [PlayerEntity.background]:
+ * one of the built-in keys, or [PHOTO_PREFIX] followed by the path of a picture the user chose
+ * (a copy kept in the app's own storage).
+ */
 object PlayerBackground {
     const val DEFAULT = "shield"
+    const val NONE = "none"
+    const val PHOTO_PREFIX = "photo:"
+
+    /** Built-in shields: the metal one, and the same one tinted. Key to tint (ARGB, 0 = no tint). */
+    val SHIELDS: Map<String, Long> = linkedMapOf(
+        DEFAULT to 0L,
+        "shield_gold" to 0xFFFFC107,
+        "shield_bronze" to 0xFFCD7F32,
+        "shield_red" to 0xFFE53935,
+        "shield_blue" to 0xFF1E88E5,
+        "shield_green" to 0xFF43A047,
+        "shield_purple" to 0xFF8E24AA,
+    )
+
+    val BUILT_IN: List<String> = SHIELDS.keys.toList() + NONE
+
+    fun photo(path: String) = PHOTO_PREFIX + path
+
+    fun photoPath(background: String): String? = background.removePrefix(PHOTO_PREFIX).takeIf { background.startsWith(PHOTO_PREFIX) }
 }

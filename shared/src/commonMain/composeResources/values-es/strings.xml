@@ -46,4 +46,15 @@
 
     <string name="imported_game_name">Partida guardada de %1$d jugadores</string>
     <string name="imported_one_player_game_name">Partida guardada de 1 jugador</string>
+    <string name="background">Fondo</string>
+    <string name="background_shield">Escudo metálico</string>
+    <string name="background_shield_gold">Escudo dorado</string>
+    <string name="background_shield_bronze">Escudo de bronce</string>
+    <string name="background_shield_red">Escudo rojo</string>
+    <string name="background_shield_blue">Escudo azul</string>
+    <string name="background_shield_green">Escudo verde</string>
+    <string name="background_shield_purple">Escudo morado</string>
+    <string name="background_none">Solo la madera</string>
+    <string name="background_photo">Tu imagen</string>
+    <string name="choose_photo">Elegir imagen</string>
 </resources>

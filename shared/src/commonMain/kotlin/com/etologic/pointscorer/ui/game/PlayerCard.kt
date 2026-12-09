@@ -7,7 +7,6 @@ import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -73,14 +71,12 @@ import com.etologic.pointscorer.resources.player_options
 import com.etologic.pointscorer.resources.quick_buttons
 import com.etologic.pointscorer.resources.restore_all_points
 import com.etologic.pointscorer.resources.restore_player_points
-import com.etologic.pointscorer.resources.shield
 import com.etologic.pointscorer.resources.subtract_points
 import com.etologic.pointscorer.ui.theme.DownRed
 import com.etologic.pointscorer.ui.theme.UpGreen
 import com.etologic.pointscorer.ui.theme.scoreFontFamily
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What a player's menu can ask the game screen to do. */
@@ -142,19 +138,16 @@ fun PlayerCard(
             launch { shieldScale.animateTo(1f, tween(500, easing = FastOutSlowInEasing)) }
             shieldAlpha.animateTo(1f, tween(500))
         }
-        Image(
-            painter = painterResource(Res.drawable.shield),
-            contentDescription = null,
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(size * 0.12f)
-                .graphicsLayer {
-                    scaleX = shieldScale.value
-                    scaleY = shieldScale.value
-                    alpha = shieldAlpha.value
-                    transformOrigin = TransformOrigin(0.5f, 0.3f)
-                },
+        PlayerBackgroundView(
+            background = player.background,
+            modifier = Modifier.fillMaxSize(),
+            shieldPadding = size * 0.12f,
+            shieldModifier = Modifier.graphicsLayer {
+                scaleX = shieldScale.value
+                scaleY = shieldScale.value
+                alpha = shieldAlpha.value
+                transformOrigin = TransformOrigin(0.5f, 0.3f)
+            },
         )
 
         Text(
