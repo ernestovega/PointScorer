@@ -18,6 +18,8 @@ import com.etologic.pointscorer.ui.theme.PointScorerTheme
 import com.etologic.pointscorer.ui.theme.WoodBackground
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,6 +34,15 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = RobolectricDeviceQualifiers.Pixel7)
 class ScreenshotTest {
+
+    // The references show the game dates in UTC (as on CI), whatever the time zone of the machine.
+    private val machineTimeZone = java.util.TimeZone.getDefault()
+
+    @Before
+    fun useUtc() = java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"))
+
+    @After
+    fun restoreTimeZone() = java.util.TimeZone.setDefault(machineTimeZone)
 
     @get:Rule
     val compose = createComposeRule()

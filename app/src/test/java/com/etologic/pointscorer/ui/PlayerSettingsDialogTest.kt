@@ -5,13 +5,18 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.etologic.pointscorer.data.PlayerBackground
 import com.etologic.pointscorer.data.PlayerEntity
 import com.etologic.pointscorer.ui.game.PlayerSettingsDialog
 import com.etologic.pointscorer.ui.theme.PointScorerTheme
 import com.google.common.truth.Truth.assertThat
+import io.github.vinceglb.filekit.FileKit
+import io.github.vinceglb.filekit.manualFileKitCoreInitialization
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,6 +29,12 @@ class PlayerSettingsDialogTest {
 
     private var saved: PlayerEntity? = null
     private var dismissed = 0
+
+    @Before
+    fun initFileKit() {
+        // MainActivity does this in the app. Photo backgrounds need it to find their files.
+        FileKit.manualFileKitCoreInitialization(ApplicationProvider.getApplicationContext())
+    }
 
     private fun show(player: PlayerEntity = testGame(1).players.single()) = compose.setContent {
         PointScorerTheme {
@@ -61,7 +72,7 @@ class PlayerSettingsDialogTest {
         show()
         // The dialog stays open here (onSave only records), so pick and save each one in turn.
         PlayerBackground.BUILT_IN.reversed().forEach { background ->
-            compose.onNodeWithTag("background_$background").performClick()
+            compose.onNodeWithTag("background_$background").performScrollTo().performClick()
             compose.onNodeWithTag("savePlayer").performClick()
             assertThat(saved!!.background).isEqualTo(background)
         }
@@ -71,9 +82,9 @@ class PlayerSettingsDialogTest {
     fun aPlayerWithAPhotoSeesItAmongTheOptions() {
         val player = testGame(1).players.single().copy(background = PlayerBackground.photo("me.jpg"))
         show(player)
-        compose.onNodeWithTag("background_photo:me.jpg").assertIsDisplayed()
-        compose.onNodeWithTag("background_shield").performClick()
-        compose.onNodeWithTag("background_photo:me.jpg").performClick()
+        compose.onNodeWithTag("background_photo:me.jpg").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag("background_shield").performScrollTo().performClick()
+        compose.onNodeWithTag("background_photo:me.jpg").performScrollTo().performClick()
         compose.onNodeWithTag("savePlayer").performClick()
         assertThat(saved!!.background).isEqualTo("photo:me.jpg")
     }

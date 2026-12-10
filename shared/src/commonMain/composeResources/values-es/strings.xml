@@ -9,7 +9,7 @@
     <string name="duplicate_name">%1$s (copia)</string>
     <string name="reset_points">Reiniciar puntos</string>
     <string name="delete">Borrar</string>
-    <string name="delete_game_question">¿Borrar \"%1$s\"?</string>
+    <string name="delete_game_question">¿Borrar "%1$s"?</string>
     <string name="delete_game_message">Se perderán la partida y sus puntos.</string>
     <string name="game_options">Opciones de la partida</string>
 

@@ -72,8 +72,11 @@ class GameContentTest {
     @Test
     fun theFadingCounterShowsTheChangesThenGoesAway() {
         show(testGame(1))
+        // With the clock running by itself, waiting for idle would play the whole 5 s fade at once.
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("up_0").performClick()
         compose.onNodeWithTag("up_0").performClick()
+        compose.mainClock.advanceTimeByFrame()
         compose.onNodeWithTag("count_0").assertTextEquals("+2")
         compose.mainClock.advanceTimeBy(6_000)
         compose.onAllNodesWithTag("count_0").assertCountEquals(0)
@@ -82,6 +85,8 @@ class GameContentTest {
     @Test
     fun holdingKeepsCounting() {
         show(testGame(1))
+        // The repeat loop never lets the UI get idle, so the test drives the clock while the finger is down.
+        compose.mainClock.autoAdvance = false
         compose.onNodeWithTag("up_0").performTouchInput { down(center) }
         compose.mainClock.advanceTimeBy(1_500)
         compose.onNodeWithTag("up_0").performTouchInput { up() }

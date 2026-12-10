@@ -31,8 +31,14 @@ jobs:
       - name: Lint and release build
         run: ./gradlew lintDebug assembleRelease --stacktrace
 
-      - name: Unit, Room and Robolectric tests and coverage
-        run: ./gradlew testDebugUnitTest :shared:testAndroidHostTest createDebugUnitTestCoverageReport --stacktrace
+      - name: Unit, Room and Robolectric tests
+        run: ./gradlew testDebugUnitTest :shared:testAndroidHostTest --stacktrace
+
+      # Line coverage of the JVM tests (app + shared), Kover: app/build/reports/kover
+      - name: Coverage
+        run: |
+          ./gradlew koverXmlReport koverHtmlReport --stacktrace
+          ./gradlew :app:koverLog --quiet | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Compares against app/src/test/screenshots. If a branch has no reference images yet, they are
       # recorded and committed to it (same-repo PRs only). Re-record later with "Record screenshots".
@@ -62,7 +68,7 @@ jobs:
             app/build/reports/tests/testDebugUnitTest
             shared/build/reports/tests
             app/build/reports/lint-results-debug.html
-            app/build/reports/coverage/test/debug
+            app/build/reports/kover
             app/build/outputs/roborazzi
             app/src/test/screenshots
 

@@ -1,5 +1,9 @@
 package com.etologic.pointscorer.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
@@ -37,15 +41,20 @@ class NewGameContentTest {
     private var created = 0
     private var back = 0
 
-    private fun show(state: NewGameState) = compose.setContent {
+    // The text fields show what the state says, so the state follows the edits as the view model does.
+    private fun show(initial: NewGameState) = compose.setContent {
+        var state by remember { mutableStateOf(initial) }
         PointScorerTheme {
             NewGameContent(
                 state = state,
                 onBack = { back++ },
-                onNameChange = { gameName = it },
-                onInitialPointsChange = { points = it },
+                onNameChange = { gameName = it; state = state.copy(name = it) },
+                onInitialPointsChange = { points = it; state = state.copy(initialPoints = it) },
                 onPlayersCountChange = { countChanges += it },
-                onPlayerNameChange = { i, n -> names += i to n },
+                onPlayerNameChange = { i, n ->
+                    names += i to n
+                    state = state.copy(players = state.players.mapIndexed { j, p -> if (j == i) p.copy(name = n) else p })
+                },
                 onPlayerColorChange = { i, c -> colors += i to c },
                 onCreate = { created++ },
             )

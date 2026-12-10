@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.ksp)
     alias(libs.plugins.room)
+    alias(libs.plugins.kover)
 }
 
 kotlin {
@@ -98,5 +99,19 @@ dependencies {
 tasks.withType<Test>().configureEach {
     javaLauncher = javaToolchains.launcherFor {
         languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+// Line coverage of the JVM tests: ./gradlew koverHtmlReport koverXmlReport
+// (the app's report in app/build/reports/kover also counts this module).
+kover {
+    reports {
+        filters {
+            excludes {
+                // Generated code: Room DAOs and database, Compose resource accessors.
+                classes("*_Impl", "*_Impl\$*", "*.AppDatabaseConstructor", "*.ComposableSingletons*")
+                packages("com.etologic.pointscorer.resources")
+            }
+        }
     }
 }

@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -96,6 +97,9 @@ roborazzi {
 }
 
 dependencies {
+    // The app's coverage report also counts the shared module.
+    kover(project(":shared"))
+
     implementation(project(":shared"))
     implementation(libs.filekit.dialogs.compose)
 
@@ -133,4 +137,18 @@ dependencies {
     androidTestImplementation(libs.compose.ui.test.junit4)
     androidTestImplementation(libs.truth)
     androidTestUtil(libs.androidx.test.orchestrator)
+}
+
+// Line coverage of the JVM tests of the app and :shared: ./gradlew koverHtmlReport koverXmlReport
+// -> app/build/reports/kover/html/index.html and app/build/reports/kover/report.xml
+kover {
+    reports {
+        filters {
+            excludes {
+                // Generated code: Room DAOs and database, Compose resource accessors, BuildConfig.
+                classes("*_Impl", "*_Impl\$*", "*.AppDatabaseConstructor", "*.ComposableSingletons*", "*.BuildConfig")
+                packages("com.etologic.pointscorer.resources")
+            }
+        }
+    }
 }
