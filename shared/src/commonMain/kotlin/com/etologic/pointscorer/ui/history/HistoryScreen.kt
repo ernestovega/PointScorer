@@ -196,7 +196,7 @@ private fun GameCard(
                     )
                 }
                 Box {
-                    IconButton(onClick = { menuOpen = true }) {
+                    IconButton(onClick = { menuOpen = true }, modifier = Modifier.testTag("gameMenu_${game.game.id}")) {
                         Icon(Icons.Default.MoreVert, contentDescription = stringResource(Res.string.game_options), tint = Color.White)
                     }
                     DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {

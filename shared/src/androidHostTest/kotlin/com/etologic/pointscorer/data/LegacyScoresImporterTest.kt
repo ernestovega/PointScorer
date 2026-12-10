@@ -69,4 +69,32 @@ class LegacyScoresImporterTest {
         importer.importIfNeeded()
         assertThat(repository.observeGames().first()).hasSize(1)
     }
+
+    @Test
+    fun `players nobody renamed get numbered names, and black text is kept`() = runBlocking<Unit> {
+        prefs.edit {
+            putString("name_player_31", "Player name")
+            putString("name_player_32", "  ")
+            putString("name_player_33", "Carlos")
+            putInt("color_player_33", 0xFF000000.toInt())
+        }
+
+        importer.importIfNeeded()
+
+        val players = repository.observeGames().first().single().sortedPlayers
+        assertThat(players.map { it.name }).containsExactly("Player 1", "Player 2", "Carlos").inOrder()
+        assertThat(players[2].color).isEqualTo(0xFF000000)
+        assertThat(players.map { it.points }).containsExactly(100, 100, 100)
+    }
+
+    @Test
+    fun `games are named after their number of players`() = runBlocking<Unit> {
+        prefs.edit {
+            putInt("points_player_11", 5)
+            putInt("points_player_51", 5)
+        }
+        importer.importIfNeeded()
+        assertThat(repository.observeGames().first().map { it.game.name })
+            .containsExactly("Saved 1-player game", "Saved 5-player game")
+    }
 }

@@ -99,8 +99,8 @@ fun PlayerSettingsDialog(
                 )
                 SectionTitle(Res.string.color)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlayerColors.forEach { option ->
-                        ColorDot(color = option, selected = option == color, onClick = { color = option })
+                    PlayerColors.forEachIndexed { i, option ->
+                        ColorDot(color = option, selected = option == color, onClick = { color = option }, modifier = Modifier.testTag("color_$i"))
                     }
                 }
                 SectionTitle(Res.string.background)

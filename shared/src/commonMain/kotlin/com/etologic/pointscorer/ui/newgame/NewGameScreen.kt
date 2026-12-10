@@ -186,6 +186,7 @@ fun NewGameContent(
                                     val next = PlayerColors[(PlayerColors.indexOf(player.color) + 1) % PlayerColors.size]
                                     onPlayerColorChange(index, next)
                                 },
+                                modifier = Modifier.testTag("playerColor_$index"),
                             )
                             OutlinedTextField(
                                 value = player.name,
